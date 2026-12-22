@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { base44 } from "@/api/base44Client";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -111,6 +112,11 @@ export default function DamageCheckForm() {
         ]
           .filter(Boolean)
           .join(" — "),
+      });
+      trackEvent("generate_lead", {
+        form_name: "damage_check",
+        lead_source: "website",
+        page_path: window.location.pathname,
       });
       setLeadReference(savedLead.id || "");
       setLeadSent(true);

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { MapPin, Phone, Mail, Send, CheckCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { trackEvent } from "@/lib/analytics";
 import { Link } from "react-router-dom";
 
 export default function ContactSection({ mode = "estimate" }) {
@@ -31,6 +32,11 @@ export default function ContactSection({ mode = "estimate" }) {
     await base44.entities.ContactLead.create({
       ...form,
       ...(inspectionMode ? { description: "Website inspection request" } : {}),
+    });
+    trackEvent("generate_lead", {
+      form_name: inspectionMode ? "inspection_request" : "contact",
+      lead_source: "website",
+      page_path: window.location.pathname,
     });
     setSubmitting(false);
     setSubmitted(true);
