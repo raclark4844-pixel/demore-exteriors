@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { trackEvent } from '@/lib/analytics';
 
 const control = 'w-full min-h-12 rounded-lg border border-border bg-background px-3 py-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
 const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -51,6 +52,11 @@ export default function InstantEstimateWidget() {
     try {
       const { data } = await base44.functions.invoke('instantRoofEstimate', { ...form, action: 'submit', request_id: id.current });
       if (!data.success || !data.lead_id || !data.estimate) throw new Error('Your save could not be confirmed. Please retry.');
+      trackEvent('generate_lead', {
+        form_name: 'instant_estimate',
+        lead_source: 'website',
+        page_path: window.location.pathname,
+      });
       setResult(data);
       setTimeout(() => resultRef.current?.focus(), 0);
     } catch (e) { fail(e); }
